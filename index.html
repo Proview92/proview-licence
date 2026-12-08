@@ -1341,8 +1341,19 @@ body.gate .pv-dock,body.gate .pv-ptr,body.gate .pv-synced,body.gate .res-tools{d
 .dl-note{font-size:12.5px;color:var(--muted);margin-top:6px}
 @media (max-width:760px){.dl-row{grid-template-columns:1fr auto}.dl-row .btn{grid-column:1/-1}}
 </style>
+<style>
+/* Loading splash (the Proview standard): only the 72px app icon, centred on the page, until the sign-in state is known. */
+.pv-splash{display:none}
+body.pv-booting .pv-splash{position:fixed;inset:0;display:grid;place-items:center;background:#f4f3ef;z-index:2147483000}
+body.pv-booting>:not(.pv-splash){visibility:hidden!important}
+.pv-splash .pv-splash-icon{width:72px;height:72px;border-radius:22%;background:url(icon-app.svg) center/contain no-repeat;opacity:.9;animation:pvsplash 1.2s ease-in-out infinite}
+@keyframes pvsplash{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pv-splash .pv-splash-icon{animation:none}}
+</style>
 </head>
-<body>
+<body class="pv-booting">
+<div class="pv-splash" role="status" aria-label="Loading Proview Licences"><div class="pv-splash-icon"></div></div>
+<script>window.pvSplashDone=function(){document.body.classList.remove("pv-booting")};setTimeout(window.pvSplashDone,10000);</script>
 
 <!-- SIGN-IN (rendered by showLogin / showNewPw) -->
 <div class="auth" id="auth" hidden></div>
@@ -3357,7 +3368,7 @@ const BRAND = `<div class="auth-brand"><div class="pvlogo" role="img" aria-label
 const eyeBtn = (f) => `<button type="button" class="pw-eye" data-f="${f}" title="Show password" aria-label="Show password">${EYE}</button>`;
 let AUTHMODE = "signin";
 
-function gate(on) { document.body.classList.toggle("gate", on); $("#auth").hidden = !on; if (on) $("#appView").classList.add("hidden"); }
+function gate(on) { window.pvSplashDone && window.pvSplashDone(); document.body.classList.toggle("gate", on); $("#auth").hidden = !on; if (on) $("#appView").classList.add("hidden"); }
 function showLogin(msg, kind) {
   const up = AUTHMODE === "signup", keep = $("#lgEmail")?.value || "";
   gate(true);
